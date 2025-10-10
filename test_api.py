@@ -2,7 +2,7 @@ import requests
 import pytest
 import allure
 
-from config_api import base_url, my_headers, my_params
+from config_api import base_url, my_headers, my_params, film_id
 
 
 @allure.severity(allure.severity_level.CRITICAL)
@@ -17,6 +17,13 @@ class TestKinopoiskAPI:
             resp = requests.get(base_url + '/api/v2.2/films', headers=my_headers, params=my_params)
         with allure.step("Проверка об успешном запросе. Статус код 200"):
             assert resp.status_code == 200
+        response_body = resp.json()
+        with allure.step("Проверяем что фильмы не позднее 2005 года"):
+            films = response_body['items']
+            assert len(films) > 0
+            for film in films:
+                film_year = film.get('year')
+            assert film_year <= 2005, f"Фильмы имеют год {film_year}, что больше 2005"
 
     @allure.title('Поиск актера по имени')
     @pytest.mark.api
@@ -32,7 +39,7 @@ class TestKinopoiskAPI:
     @allure.title('Поиск информации о наградах фильма')
     @pytest.mark.api
     def test_get_awards_info(self):
-        film_id = 312
+
         with allure.step("Даем запрос на поиск информации о наградах фильма"):
             resp = requests.get(base_url + f'/api/v2.2/films/{film_id}/awards', headers=my_headers)
         with allure.step("Проверка об успешном запросе. Статус код 200"):
@@ -55,7 +62,6 @@ class TestKinopoiskAPI:
     @allure.title('Нет авторизации. Ошибка 401')
     @pytest.mark.api
     def test_bad_auth(self):
-        film_id = 312
         bad_headers = {}
         with allure.step("Даем запрос на поиск фильма без ключа авторизации"):
             resp = requests.get(base_url + f'/api/v2.2/films/{film_id}', headers=bad_headers)

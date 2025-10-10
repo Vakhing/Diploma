@@ -39,7 +39,7 @@ pytest -v -m "ui"
 pytest -v -m "api"
 
 Запусти тесты с генерацией отчёта:
-pytest tests/ --alluredir=allure-results
+python -m pytest --alluredir allure-result
 
 Сформируй и открой отчёт:
 allure serve allure-results
